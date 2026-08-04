@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ApexGym</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+  *{ box-sizing:border-box; margin:0; padding:0; font-family:'Rubik', sans-serif; }
+
+  :root{
+    --accent:#00ff66;
+    --accent-dim: rgba(0,255,102,0.15);
+  }
+
+  body{
+    background:
+      linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.88)),
+      url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1200&auto=format&fit=crop') center/cover no-repeat fixed;
+    color:#fff;
+    direction:rtl;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:15px;
+  }
+
+  .app-container{
+    width:100%;
+    max-width:440px;
+    min-height:660px;
+    background:rgba(255,255,255,0.07);
+    backdrop-filter:blur(25px);
+    -webkit-backdrop-filter:blur(25px);
+    border:1px solid rgba(255,255,255,0.15);
+    border-radius:28px;
+    padding:30px 24px 88px 24px;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    box-shadow:0 20px 50px rgba(0,0,0,0.6);
+    overflow:hidden;
+  }
+
+  /* ---------- מותג ---------- */
+  .brand-header{ text-align:center; margin-bottom:25px; }
+  .brand-title{
+    font-size:28px; font-weight:800; color:var(--accent);
+    text-shadow:0 0 15px rgba(0,255,102,0.6); letter-spacing:1px;
+  }
+  .brand-subtitle{
+    color:var(--accent); font-size:14px; margin-top:5px; font-weight:600;
+    text-shadow:0 0 8px rgba(0,255,102,0.4);
+  }
+
+  /* ---------- טפסים ---------- */
+  .form-group{ margin-bottom:14px; }
+  .form-group input{
+    width:100%; padding:16px; border-radius:14px;
+    border:1px solid rgba(255,255,255,0.2);
+    background:rgba(0,0,0,0.3); color:#fff; font-size:15px;
+    outline:none; transition:all 0.3s ease; text-align:right;
+  }
+  .form-group input:focus{
+    border-color:var(--accent);
+    box-shadow:0 0 15px rgba(0,255,102,0.7);
+    background:rgba(0,0,0,0.5);
+  }
+
+  .btn-primary{
+    background:var(--accent); color:#000; font-weight:800; font-size:17px;
+    border:none; padding:16px; border-radius:14px; width:100%; cursor:pointer;
+    margin-top:10px; box-shadow:0 0 20px rgba(0,255,102,0.6); transition:all 0.2s;
+  }
+  .btn-primary:active{ transform:scale(0.98); }
+
+  .btn-secondary{
+    background:transparent; color:#ccc; font-weight:600; font-size:13px;
+    border:1px solid rgba(255,255,255,0.2); padding:13px; border-radius:14px;
+    width:100%; cursor:pointer; margin-top:10px;
+  }
+
+  /* ---------- בחירת יעדים ---------- */
+  .goals-list{ display:flex; flex-direction:column; gap:12px; margin:20px 0; }
+  .goal-card{
+    background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.15);
+    padding:16px; border-radius:14px; cursor:pointer;
+    display:flex; align-items:center; gap:12px; transition:all 0.2s;
+  }
+  .goal-card.active{
+    border-color:var(--accent);
+    box-shadow:0 0 15px rgba(0,255,102,0.4);
+    background:rgba(0,255,102,0.1);
+  }
+  .goal-card strong{ font-size:15px; }
+  .goal-card p{ font-size:12px; color:#aaa; margin-top:2px; }
+
+  /* ---------- Topbar ---------- */
+  .app-topbar{
+    display:flex; justify-content:space-between; align-items:center;
+    padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,0.1); margin-bottom:18px;
+  }
+  .app-topbar .brand-title{ font-size:18px; text-shadow:none; }
+  .streak-chip{
+    display:flex; align-items:center; gap:6px;
+    background:rgba(0,0,0,0.35); border:1px solid rgba(0,255,102,0.3);
+    padding:7px 12px; border-radius:999px; font-size:13px; font-weight:700; color:var(--accent);
+  }
+
+  .user-welcome-card{
+    background:rgba(0,0,0,0.3); padding:18px; border-radius:16px;
+    border:1px solid rgba(255,255,255,0.1); margin-bottom:20px;
+  }
+  .user-welcome-card h2{ font-size:19px; }
+  .user-welcome-card p{ color:#aaa; font-size:13px; margin-top:4px; }
+
+  .section-title{
+    font-size:16px; font-weight:800; margin-bottom:12px; color:var(--accent);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .section-title span{ font-size:12px; color:#888; font-weight:500; }
+
+  .workouts-stack{ display:flex; flex-direction:column; gap:12px; }
+  .full-workout-card{
+    background:rgba(0,0,0,0.3); border-radius:14px; padding:16px;
+    border:1px solid rgba(255,255,255,0.15);
+    display:flex; justify-content:space-between; align-items:center;
+    cursor:pointer; transition:all 0.2s;
+  }
+  .full-workout-card:hover{ border-color:var(--accent); box-shadow:0 0 12px rgba(0,255,102,0.3); }
+  .full-workout-card h4{ font-size:15px; }
+  .full-workout-card .fw-meta{ font-size:12px; color:#aaa; margin-top:3px; }
+  .full-workout-card .fw-match{ font-size:11px; color:var(--accent); margin-top:4px; font-weight:600; }
+  .fw-arrow{ font-size:18px; color:var(--accent); flex-shrink:0; }
+
+  /* ---------- Score tab ---------- */
+  .streak-hero{ text-align:center; padding:20px 0; }
+  .streak-num{
+    font-size:52px; font-weight:800; color:var(--accent);
+    text-shadow:0 0 20px rgba(0,255,102,0.6);
+  }
+  .streak-label{ color:#aaa; font-size:13px; margin-top:4px; }
+
+  .week-strip{ display:flex; justify-content:space-between; margin:18px 0 24px 0; }
+  .week-day{ display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .week-day .wd-label{ font-size:10px; color:#888; }
+  .week-dot{
+    width:32px; height:32px; border-radius:10px;
+    background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.15);
+    display:flex; align-items:center; justify-content:center; font-size:14px;
+  }
+  .week-dot.filled{ background:rgba(0,255,102,0.15); border-color:var(--accent); color:var(--accent); }
+
+  .achv-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .achv-card{
+    background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.15);
+    border-radius:14px; padding:14px; text-align:center;
+  }
+  .achv-card.locked{ opacity:0.4; }
+  .achv-card .achv-icon{ font-size:24px; margin-bottom:6px; }
+  .achv-card h5{ font-size:12px; font-weight:700; }
+  .achv-card p{ font-size:10.5px; color:#999; margin-top:3px; }
+
+  /* ---------- Goal tab ---------- */
+  .goal-card-main{
+    background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.15);
+    border-radius:16px; padding:20px; margin-bottom:16px;
+  }
+  .goal-progress-track{
+    width:100%; height:10px; border-radius:999px; background:rgba(0,0,0,0.4);
+    overflow:hidden; margin:14px 0 8px 0; border:1px solid rgba(255,255,255,0.1);
+  }
+  .goal-progress-fill{
+    height:100%; border-radius:999px; background:var(--accent);
+    box-shadow:0 0 10px rgba(0,255,102,0.7); transition:width .4s ease;
+  }
+  .goal-progress-nums{ display:flex; justify-content:space-between; font-size:12px; color:#aaa; }
+  .stepper{ display:flex; align-items:center; justify-content:center; gap:16px; margin-top:16px; }
+  .stepper button{
+    width:38px; height:38px; border-radius:11px; border:1px solid rgba(255,255,255,0.2);
+    background:rgba(0,0,0,0.3); color:#fff; font-size:18px; cursor:pointer;
+  }
+  .stepper .stepper-val{ font-size:15px; min-width:70px; text-align:center; }
+
+  /* ---------- Account tab ---------- */
+  .account-profile{ display:flex; align-items:center; gap:14px; margin-bottom:22px; }
+  .avatar{
+    width:56px; height:56px; border-radius:16px; background:var(--accent);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:20px; color:#000; box-shadow:0 0 15px rgba(0,255,102,0.5);
+  }
+  .account-profile h3{ font-size:16px; }
+  .account-profile p{ font-size:12.5px; color:#aaa; margin-top:2px; }
+
+  .trial-card{
+    background:rgba(0,255,102,0.1); border:1px solid rgba(0,255,102,0.35);
+    border-radius:14px; padding:14px 16px; margin-bottom:18px;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .trial-card .tc-label{ font-size:12px; color:var(--accent); font-weight:700; }
+  .trial-card .tc-days{ font-size:20px; font-weight:800; }
+
+  .settings-list{ display:flex; flex-direction:column; gap:8px; }
+  .settings-item{
+    display:flex; align-items:center; justify-content:space-between;
+    background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.15);
+    border-radius:12px; padding:14px 16px; cursor:pointer; font-size:13.5px; font-weight:600;
+  }
+  .settings-item.danger{ color:#ff6a5a; }
+
+  /* ---------- Bottom nav ---------- */
+  .bottom-nav{
+    position:absolute; bottom:0; left:0; width:100%;
+    background:rgba(10,10,15,0.95); backdrop-filter:blur(20px);
+    border-top:1px solid rgba(255,255,255,0.1);
+    display:flex; justify-content:space-around; align-items:center;
+    padding:12px 0; border-bottom-left-radius:28px; border-bottom-right-radius:28px; z-index:50;
+  }
+  .nav-item{
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    color:#888; cursor:pointer; transition:all 0.3s ease; width:25%;
+  }
+  .nav-item.active{ color:var(--accent); text-shadow:0 0 10px rgba(0,255,102,0.7); }
+  .nav-icon{ font-size:20px; }
+  .nav-text{ font-size:11px; font-weight:800; letter-spacing:0.5px; text-transform:uppercase; }
+
+  /* ---------- Modals ---------- */
+  .modal-mask{
+    position:fixed; inset:0; width:100vw; height:100vh;
+    background:rgba(0,0,0,0.85); backdrop-filter:blur(12px);
+    z-index:9999; display:flex; justify-content:center; align-items:center; padding:20px;
+  }
+  .modal-box{
+    background:rgba(20,20,25,0.95); border-radius:24px; padding:28px 22px;
+    width:100%; max-width:400px; text-align:center; position:relative;
+    border:1px solid rgba(0,255,102,0.3); box-shadow:0 0 30px rgba(0,255,102,0.2);
+    max-height:88vh; overflow-y:auto;
+  }
+  .close-btn{
+    position:absolute; top:14px; left:14px; background:rgba(255,255,255,0.1);
+    border:none; color:#fff; width:32px; height:32px; border-radius:50%; cursor:pointer;
+  }
+
+  .exercise-list{ text-align:right; background:rgba(0,0,0,0.3); padding:15px; border-radius:12px; border:1px solid rgba(255,255,255,0.1); margin-bottom:20px; }
+  .exercise-list h4{ font-size:14px; margin-bottom:10px; }
+  .exercise-list ul{ font-size:13px; color:#bbb; padding-right:20px; line-height:1.8; }
+
+  /* ---------- Timer ---------- */
+  .timer-box{
+    background:rgba(0,0,0,0.35); border:1px solid rgba(0,255,102,0.25);
+    border-radius:16px; padding:20px; margin-bottom:20px;
+  }
+  .timer-label{ font-size:12px; color:#aaa; margin-bottom:8px; letter-spacing:0.5px; }
+  .timer-display{
+    font-size:44px; font-weight:800; color:var(--accent);
+    text-shadow:0 0 20px rgba(0,255,102,0.7); letter-spacing:2px; margin-bottom:14px;
+    font-variant-numeric:tabular-nums;
+  }
+  .timer-controls{ display:flex; justify-content:center; gap:12px; }
+  .timer-btn{
+    width:52px; height:52px; border-radius:50%; border:1px solid rgba(255,255,255,0.2);
+    background:rgba(0,0,0,0.4); color:#fff; font-size:20px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; transition:all .15s;
+  }
+  .timer-btn:active{ transform:scale(0.93); }
+  .timer-btn.play{ border-color:var(--accent); box-shadow:0 0 12px rgba(0,255,102,0.4); }
+
+  .paywall-feature-list{ list-style:none; text-align:right; margin:18px 0; font-size:13px; color:#ddd; line-height:1.8; }
+
+  .tab-content{ display:none; }
+  .tab-content.active{ display:block; }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+
+  <!-- 1) הרשמה -->
+  <div id="screenRegister">
+    <div class="brand-header">
+      <div class="brand-title">WELCOME TO APEXGYM</div>
+      <div class="brand-subtitle">התחל 30 ימי ניסיון בחינם</div>
+    </div>
+    <div class="form-group"><input type="text" id="regFirstName" placeholder="שם פרטי"></div>
+    <div class="form-group"><input type="text" id="regLastName" placeholder="שם משפחה"></div>
+    <div class="form-group"><input type="email" id="regEmail" placeholder="כתובת אימייל"></div>
+    <div class="form-group"><input type="password" id="regPass" placeholder="סיסמה"></div>
+    <button class="btn-primary" onclick="toStepGoals()">הירשם והתחל להתאמן</button>
+    <div style="text-align:center; font-size:13px; color:var(--accent); margin-top:15px; font-weight:600;">חודש ראשון בחינם! לאחר מכן ₪10 / לחודש</div>
+  </div>
+
+  <!-- 2) בחירת יעד -->
+  <div id="screenGoals" style="display:none;">
+    <div class="brand-header">
+      <div class="brand-title" style="font-size:22px;">מה היעד הראשי שלך?</div>
+      <div class="brand-subtitle" style="color:#ccc; text-shadow:none;">נתאים עבורך את תוכנית האימון</div>
+    </div>
+    <div class="goals-list" id="goalsList">
+      <div class="goal-card active" data-goal="strength" onclick="pickGoal(this)">
+        <div style="font-size:24px;">💪</div>
+        <div><strong>בניית מסת שריר</strong><p>אימוני כוח והרמת משקלים</p></div>
+      </div>
+      <div class="goal-card" data-goal="cardio" onclick="pickGoal(this)">
+        <div style="font-size:24px;">🔥</div>
+        <div><strong>ירידה במשקל וחיטוב</strong><p>שריפת קלוריות מוגברת</p></div>
+      </div>
+      <div class="goal-card" data-goal="general" onclick="pickGoal(this)">
+        <div style="font-size:24px;">🏃‍♂️</div>
+        <div><strong>כושר כללי ובריאות</strong><p>סיבולת לב-ריאה ואנרגיה</p></div>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="toMainApp()">כניסה לאפליקציה 🎉</button>
+  </div>
+
+  <!-- 3) המסך הראשי -->
+  <div id="screenMainApp" style="display:none;">
+    <div class="app-topbar">
+      <div class="brand-title">APEXGYM</div>
+      <div class="streak-chip">🔥 <span id="streakCount">0</span></div>
+    </div>
+
+    <!-- HOME -->
+    <div id="tabHome" class="tab-content active">
+      <div class="user-welcome-card">
+        <h2>שלום, <span id="userNameDisplay">מתאמן</span> 👋</h2>
+        <p>בחר תוכנית אימון להצגה:</p>
+      </div>
+      <div class="section-title">תוכניות אימון מומלצות <span id="wCount">4 תוכניות</span></div>
+      <div class="workouts-stack" id="workoutsStack"></div>
+    </div>
+
+    <!-- SCORE -->
+    <div id="tabScore" class="tab-content">
+      <div class="streak-hero">
+        <div class="streak-num" id="streakBig">0</div>
+        <div class="streak-label">ימי רצף אימונים</div>
+      </div>
+      <div class="section-title">שבוע נוכחי</div>
+      <div class="week-strip" id="weekStrip"></div>
+      <div class="section-title">הישגים</div>
+      <div class="achv-grid" id="achvGrid"></div>
+    </div>
+
+    <!-- GOAL -->
+    <div id="tabGoal" class="tab-content">
+      <div class="section-title">היעד השבועי</div>
+      <div class="goal-card-main">
+        <div style="color:var(--accent); font-size:13px; font-weight:700;" id="goalCurrentLabel">בניית מסת שריר</div>
+        <h3 style="margin-top:8px; font-size:18px;">דקות אימון השבוע</h3>
+        <div class="goal-progress-track"><div class="goal-progress-fill" id="goalFill" style="width:0%"></div></div>
+        <div class="goal-progress-nums"><span id="goalDone">0 דק׳</span><span id="goalTarget">מתוך 90 דק׳</span></div>
+        <div class="stepper">
+          <button onclick="adjustGoal(-15)">−</button>
+          <div class="stepper-val" id="goalTargetVal">90 דק׳</div>
+          <button onclick="adjustGoal(15)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACCOUNT -->
+    <div id="tabAccount" class="tab-content">
+      <div class="section-title">אזור אישי</div>
+      <div class="account-profile">
+        <div class="avatar" id="avatarInitials">מ</div>
+        <div><h3 id="accName">מתאמן</h3><p id="accEmail">—</p></div>
+      </div>
+      <div class="trial-card">
+        <div>
+          <div class="tc-label">תקופת ניסיון פעילה</div>
+          <div style="font-size:11.5px; color:#aaa; margin-top:2px;">לאחר מכן ₪10 לחודש</div>
+        </div>
+        <div class="tc-days"><span id="trialDaysLeft">30</span> ימים</div>
+      </div>
+      <div class="settings-list">
+        <div class="settings-item">🔔 התראות אימון</div>
+        <div class="settings-item">💳 פרטי מנוי</div>
+        <div class="settings-item danger" onclick="resetApp()">🚪 איפוס נתונים והתנתקות</div>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <div class="nav-item active" onclick="switchTab('tabHome', this)"><span class="nav-icon">🏠</span><span class="nav-text">Home</span></div>
+      <div class="nav-item" onclick="switchTab('tabScore', this)"><span class="nav-icon">🏆</span><span class="nav-text">Score</span></div>
+      <div class="nav-item" onclick="switchTab('tabGoal', this)"><span class="nav-icon">🎯</span><span class="nav-text">Goal</span></div>
+      <div class="nav-item" onclick="switchTab('tabAccount', this)"><span class="nav-icon">👤</span><span class="nav-text">Account</span></div>
+    </nav>
+  </div>
+</div>
+
+<!-- מודל 1: תצוגה מקדימה של אימון + טיימר -->
+<div id="modalWorkoutView" class="modal-mask" style="display:none;">
+  <div class="modal-box">
+    <button class="close-btn" onclick="closeModal('modalWorkoutView')">❌</button>
+    <div id="workoutIcon" style="font-size:40px; margin-bottom:10px;">🏋️‍♂️</div>
+    <h3 id="workoutTitle" style="color:var(--accent); margin-bottom:8px;">שם האימון</h3>
+    <p id="workoutMeta" style="color:#aaa; font-size:13px; margin-bottom:20px;">פרטי האימון</p>
+
+    <div class="exercise-list">
+      <h4>תרגילים כלולים בתוכנית:</h4>
+      <ul id="exerciseUl"></ul>
+    </div>
+
+    <div class="timer-box">
+      <div class="timer-label">טיימר מנוחה / תרגיל</div>
+      <div class="timer-display" id="timerDisplay">01:00</div>
+      <div class="timer-controls">
+        <button class="timer-btn play" id="timerPlayBtn" onclick="toggleTimer()">▶️</button>
+        <button class="timer-btn" onclick="resetTimer()">🔄</button>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="triggerStripePaywall()">התחל אימון 🚀</button>
+  </div>
+</div>
+
+<!-- מודל 2: Paywall -->
+<div id="modalPaywall" class="modal-mask" style="display:none;">
+  <div class="modal-box">
+    <button class="close-btn" onclick="closeModal('modalPaywall')">❌</button>
+    <div class="brand-title" style="font-size:20px; margin-bottom:8px;">APEXGYM PRO</div>
+    <p style="color:#ccc; font-size:13px;">להפעלת האימון וצפייה בהדרכות הווידאו והסטים, יש להפעיל את המנוי!</p>
+    <ul class="paywall-feature-list">
+      <li>✅ צפייה בהדרכות תרגילים מלאות</li>
+      <li>✅ מעקב משקלים וחזרות בזמן אמת</li>
+      <li>✅ חודש ראשון חינם, לאחר מכן ₪10/חודש בלבד</li>
+    </ul>
+    <button class="btn-primary" onclick="redirectToStripe()">עבור לתשלום מאובטח ב-Stripe 💳</button>
+    <button class="btn-secondary" onclick="closeModal('modalPaywall')">אולי מאוחר יותר</button>
+  </div>
+</div>
+
+<script>
+/* ================= קונפיגורציה ================= */
+const STRIPE_LINK = 'https://buy.stripe.com/test_eVq14neEm8queBxb7Z3ks00';
+const STORAGE_KEY = 'apexgym_state_v3';
+const TIMER_DEFAULT_SECONDS = 60;
+
+const GOAL_META = {
+  strength:{ label:'בניית מסת שריר' },
+  cardio:{ label:'ירידה במשקל וחיטוב' },
+  general:{ label:'כושר כללי ובריאות' }
+};
+
+const WORKOUTS = [
+  { id:'w1', icon:'🏋️‍♂️', title:'אימון חזה וזרועות', category:'strength', duration:45, calories:320,
+    exercises:['לחיצת חזה כנגד מוט - 4 סטים','פרפר עם משקולות - 3 סטים','פשיטת מרפקים לפולי עליון - 3 סטים'] },
+  { id:'w2', icon:'🏃‍♂️', title:'אימון אירובי ושריפת שומן', category:'cardio', duration:30, calories:450,
+    exercises:['ריצת אינטרוולים - 8 סבבים','קפיצות חבל - 4 דקות רצוף','בורפי - 3 סטים של 12 חזרות'] },
+  { id:'w3', icon:'🧘‍♂️', title:'שחרור וגמישות', category:'general', duration:20, calories:110,
+    exercises:['מתיחת גב תחתון - 3 דקות','מתיחת ירך קדמית - 2 דקות לכל צד','נשימות סרעפתיות - 5 דקות'] },
+  { id:'w4', icon:'🏋️‍♂️', title:'אימון רגליים ואגן', category:'strength', duration:50, calories:400,
+    exercises:['סקוואט עם מוט - 4 סטים','לחיצת רגליים - 3 סטים','דדליפט רומני - 3 סטים'] }
+];
+
+const ACHIEVEMENTS = [
+  { label:'האימון הראשון', desc:'השלימו אימון אחד', icon:'🚩', check:s=>s.completedWorkouts>=1 },
+  { label:'רצף של 3 ימים', desc:'שלושה ימים ברצף', icon:'🔥', check:s=>s.streak>=3 },
+  { label:'שבוע מושלם', desc:'רצף של 7 ימים', icon:'⭐', check:s=>s.streak>=7 },
+  { label:'עשרה אימונים', desc:'סה"כ 10 אימונים', icon:'🏆', check:s=>s.completedWorkouts>=10 }
+];
+
+/* ================= State Management ================= */
+function defaultState(){
+  return {
+    firstName:'', lastName:'', email:'', goal:'strength',
+    registeredAt:Date.now(), streak:0, lastWorkoutDay:null,
+    completedWorkouts:0, weeklyTargetMinutes:90, weeklyMinutesDone:0,
+    weekStamps:{}
+  };
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return Object.assign(defaultState(), JSON.parse(raw));
+  }catch(e){}
+  return defaultState();
+}
+function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+let state = loadState();
+let activeWorkout = null;
+
+/* ================= אונבורדינג ================= */
+function toStepGoals(){
+  const fName = document.getElementById('regFirstName').value.trim();
+  if(!fName){ alert('אנא הזן שם פרטי'); return; }
+  state.firstName = fName;
+  state.lastName = document.getElementById('regLastName').value.trim();
+  state.email = document.getElementById('regEmail').value.trim();
+  state.registeredAt = Date.now();
+  saveState();
+  document.getElementById('screenRegister').style.display = 'none';
+  document.getElementById('screenGoals').style.display = 'block';
+}
+
+function pickGoal(el){
+  document.querySelectorAll('.goal-card').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  state.goal = el.dataset.goal;
+}
+
+function toMainApp(){
+  saveState();
+  document.getElementById('screenGoals').style.display = 'none';
+  document.getElementById('screenMainApp').style.display = 'block';
+  renderAll();
+}
+
+/* ================= טאבים ================= */
+function switchTab(tabId, clickedNav){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  if(clickedNav) clickedNav.classList.add('active');
+}
+
+/* ================= רינדור ================= */
+function renderAll(){
+  document.getElementById('userNameDisplay').innerText = state.firstName || 'מתאמן';
+  document.getElementById('streakCount').innerText = state.streak;
+  document.getElementById('streakBig').innerText = state.streak;
+  document.getElementById('goalCurrentLabel').innerText = GOAL_META[state.goal].label;
+
+  document.getElementById('accName').innerText = (state.firstName + ' ' + state.lastName).trim() || 'מתאמן';
+  document.getElementById('accEmail').innerText = state.email || '—';
+  document.getElementById('avatarInitials').innerText = (state.firstName ? state.firstName[0] : 'מ').toUpperCase();
+
+  const daysLeft = Math.max(0, 30 - Math.floor((Date.now()-state.registeredAt)/86400000));
+  document.getElementById('trialDaysLeft').innerText = daysLeft;
+
+  renderWorkouts();
+  renderScoreTab();
+  renderGoalTab();
+}
+
+function renderWorkouts(){
+  const stack = document.getElementById('workoutsStack');
+  stack.innerHTML = '';
+  document.getElementById('wCount').innerText = WORKOUTS.length + ' תוכניות';
+  WORKOUTS.forEach(w=>{
+    const matches = w.category === state.goal;
+    const card = document.createElement('div');
+    card.className = 'full-workout-card';
+    card.onclick = ()=>openWorkoutDetails(w.id);
+    card.innerHTML = `
+      <div>
+        <h4>${w.icon} ${w.title}</h4>
+        <div class="fw-meta">${w.duration} דקות • ${w.calories} קלוריות</div>
+        ${matches ? '<div class="fw-match">מתאים ליעד שלך ✓</div>' : ''}
+      </div>
+      <div class="fw-arrow">⬅️</div>`;
+    stack.appendChild(card);
+  });
+}
+
+function renderScoreTab(){
+  const days = ['א','ב','ג','ד','ה','ו','ש'];
+  const todayIdx = new Date().getDay();
+  const strip = document.getElementById('weekStrip');
+  strip.innerHTML = '';
+  days.forEach((d,i)=>{
+    const filled = !!state.weekStamps[i];
+    strip.innerHTML += `
+      <div class="week-day">
+        <div class="week-dot ${filled?'filled':''}">${filled?'✓':''}</div>
+        <div class="wd-label">${d}</div>
+      </div>`;
+  });
+
+  const grid = document.getElementById('achvGrid');
+  grid.innerHTML = '';
+  ACHIEVEMENTS.forEach(a=>{
+    const unlocked = a.check(state);
+    grid.innerHTML += `
+      <div class="achv-card ${unlocked?'':'locked'}">
+        <div class="achv-icon">${a.icon}</div>
+        <h5>${a.label}</h5>
+        <p>${a.desc}</p>
+      </div>`;
+  });
+}
+
+function renderGoalTab(){
+  const pct = Math.min(100, Math.round((state.weeklyMinutesDone/state.weeklyTargetMinutes)*100));
+  document.getElementById('goalFill').style.width = pct + '%';
+  document.getElementById('goalDone').innerText = state.weeklyMinutesDone + ' דק׳';
+  document.getElementById('goalTarget').innerText = 'מתוך ' + state.weeklyTargetMinutes + ' דק׳';
+  document.getElementById('goalTargetVal').innerText = state.weeklyTargetMinutes + ' דק׳';
+}
+
+function adjustGoal(delta){
+  state.weeklyTargetMinutes = Math.max(30, Math.min(600, state.weeklyTargetMinutes + delta));
+  saveState();
+  renderGoalTab();
+}
+
+/* ================= מודל אימון + טיימר ================= */
+let timerSeconds = TIMER_DEFAULT_SECONDS;
+let timerInterval = null;
+let timerRunning = false;
+
+function updateTimerDisplay(){
+  const m = String(Math.floor(timerSeconds/60)).padStart(2,'0');
+  const s = String(timerSeconds%60).padStart(2,'0');
+  document.getElementById('timerDisplay').innerText = m + ':' + s;
+}
+
+function toggleTimer(){
+  const btn = document.getElementById('timerPlayBtn');
+  if(timerRunning){
+    clearInterval(timerInterval);
+    timerRunning = false;
+    btn.innerText = '▶️';
+  } else {
+    if(timerSeconds <= 0) return;
+    timerRunning = true;
+    btn.innerText = '⏸️';
+    timerInterval = setInterval(()=>{
+      timerSeconds--;
+      updateTimerDisplay();
+      if(timerSeconds <= 0){
+        clearInterval(timerInterval);
+        timerRunning = false;
+        btn.innerText = '▶️';
+      }
+    }, 1000);
+  }
+}
+
+function resetTimer(){
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerSeconds = TIMER_DEFAULT_SECONDS;
+  document.getElementById('timerPlayBtn').innerText = '▶️';
+  updateTimerDisplay();
+}
+
+function openWorkoutDetails(id){
+  const w = WORKOUTS.find(x=>x.id===id);
+  activeWorkout = w;
+  document.getElementById('workoutIcon').innerText = w.icon;
+  document.getElementById('workoutTitle').innerText = w.title;
+  document.getElementById('workoutMeta').innerText = w.duration + ' דקות • ' + w.calories + ' קלוריות';
+
+  const ul = document.getElementById('exerciseUl');
+  ul.innerHTML = '';
+  w.exercises.forEach(ex=>{ ul.innerHTML += `<li>${ex}</li>`; });
+
+  resetTimer();
+  document.getElementById('modalWorkoutView').style.display = 'flex';
+}
+
+function closeModal(modalId){
+  document.getElementById(modalId).style.display = 'none';
+}
+
+function triggerStripePaywall(){
+  closeModal('modalWorkoutView');
+  document.getElementById('modalPaywall').style.display = 'flex';
+}
+
+/* ================= לוגיקת התקדמות ================= */
+function markWorkoutComplete(){
+  if(!activeWorkout) return;
+  const todayKey = new Date().toDateString();
+  const todayIdx = new Date().getDay();
+
+  if(state.lastWorkoutDay !== todayKey){
+    const yesterday = new Date(Date.now()-86400000).toDateString();
+    state.streak = (state.lastWorkoutDay === yesterday) ? state.streak+1 : 1;
+    state.lastWorkoutDay = todayKey;
+  }
+  state.weekStamps[todayIdx] = true;
+  state.weeklyMinutesDone += activeWorkout.duration;
+  state.completedWorkouts += 1;
+  saveState();
+}
+
+function redirectToStripe(){
+  const email = state.email || document.getElementById('regEmail')?.value;
+  markWorkoutComplete();
+  let finalUrl = STRIPE_LINK;
+  if(email) finalUrl += '?prefilled_email=' + encodeURIComponent(email);
+  window.location.href = finalUrl;
+}
+
+function resetApp(){
+  if(!confirm('פעולה זו תמחק את כל הנתונים המקומיים שלך. להמשיך?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+/* ================= אתחול ================= */
+(function init(){
+  updateTimerDisplay();
+  if(state.firstName){
+    document.getElementById('screenRegister').style.display = 'none';
+    document.getElementById('screenMainApp').style.display = 'block';
+    renderAll();
+  }
+})();
+</script>
+</body>
+</html>
